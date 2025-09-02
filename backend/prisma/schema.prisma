@@ -1,0 +1,50 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+//This is One to One Relationship one user with one profile one user can have zero or one profile
+model User {
+  id       String     @id @default(auto()) @map("_id") @db.ObjectId
+  profile  Profile?
+  products Products[]
+}
+
+model Profile {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  name   String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique @db.ObjectId
+}
+
+//This is an example of the one to many relations with the user 
+model Products {
+  id           String @id @default(auto()) @map("_id") @db.ObjectId
+  product_name String
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String @db.ObjectId
+}
+
+//Example of Implicit Many to Many Relations
+// model Student {
+//   id      Int      @id @default(autoincrement())
+//   name    String
+//   courses Course[] @relation("Enrollments")
+// }
+
+// model Course {
+//   id       Int       @id @default(autoincrement())
+//   title    String
+//   students Student[] @relation("Enrollments")
+// }
